@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VideoLearn Clipper</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 348px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: #f5f6f8;
+      color: #111317;
+      padding: 14px;
+      line-height: 1.45;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: #111317; color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+    .status {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: #fff; border: 1px solid rgba(17,19,23,0.12);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; }
+    .dot.ok { background: #15803d; }
+    .dot.err { background: #dc2626; }
+    .card {
+      background: #fff; border: 1px solid rgba(17,19,23,0.09);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .plat-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .badge {
+      font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      background: #111317; color: #fff;
+    }
+    .stream-hint { font-size: 11px; color: #4b5260; }
+    .title {
+      font-size: 13px; font-weight: 600;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .url { font-size: 11px; color: #6b7280; word-break: break-all; max-height: 30px; overflow: hidden; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    select, input[type="text"] {
+      width: 100%; font-family: inherit; font-size: 12px;
+      padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(17,19,23,0.16); background: #fff;
+    }
+    button {
+      width: 100%; font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 9px 12px; border-radius: 9px; border: 1px solid rgba(17,19,23,0.18);
+      background: #fff; color: #111317; cursor: pointer; transition: all .15s;
+    }
+    button.primary { background: #111317; color: #fff; border-color: #111317; }
+    button.primary:hover:not(:disabled) { background: #262a34; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap { display: none; margin-top: 10px; }
+    .bar { width: 100%; height: 5px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin: 6px 0; }
+    .fill { height: 100%; width: 10%; background: #111317; transition: width .25s; }
+    .stage { font-size: 11.5px; color: #4b5260; }
+    .done-actions { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .done-actions button { font-size: 12px; padding: 7px 8px; }
+    .msg { font-size: 11.5px; margin-top: 8px; color: #15803d; min-height: 16px; }
+    .msg.err { color: #dc2626; }
+    .foot {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: #6b7280; margin-top: 4px;
+    }
+    .foot a { color: #111317; text-decoration: underline; cursor: pointer; }
+    .server-edit { display: none; margin-top: 8px; gap: 6px; }
+    .server-edit.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <div class="logo">VL</div>
+      <div class="brand-title">VideoLearn Clipper</div>
+    </div>
+    <span class="status" id="statusBadge"><span class="dot"></span>Checking...</span>
+  </div>
+
+  <div class="card">
+    <div class="plat-row">
+      <span class="badge" id="platBadge">WEB</span>
+      <span class="stream-hint" id="streamHint">Ready</span>
+    </div>
+    <div class="title" id="tabTitle">Loading active tab...</div>
+    <div class="url" id="tabUrl"></div>
+    <div class="controls">
+      <select id="langSelect">
+        <option value="auto">Lang: Auto</option>
+        <option value="en">English</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+      </select>
+      <input type="text" id="tagsInput" placeholder="Tags (comma)" />
+    </div>
+  </div>
+
+  <button class="primary" id="clipBtn" disabled>Clip &amp; Transcribe Locally</button>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="stage" id="stageText">Queued...</div>
+    <div class="bar"><div class="fill" id="progressFill"></div></div>
+    <div class="done-actions" id="doneActions">
+      <button id="copyPromptBtn">Copy AI Prompt</button>
+      <button id="copyTxtBtn">Copy Transcript</button>
+      <button id="openStudioBtn" style="grid-column:span 2">Open in VideoLearn Studio</button>
+    </div>
+  </div>
+
+  <div class="msg" id="msgBox"></div>
+
+  <div class="foot">
+    <a id="studioLink">Open Studio</a>
+    <a id="toggleServerBtn">Server URL</a>
+  </div>
+
+  <div class="server-edit" id="serverEdit">
+    <input type="text" id="serverInput" placeholder="http://127.0.0.1:8765" />
+    <button id="saveServerBtn" style="width:auto;padding:6px 10px;font-size:12px">Save</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
